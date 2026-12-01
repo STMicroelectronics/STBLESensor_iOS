@@ -15,16 +15,32 @@ import STCore
 
 final class AppInfoViewModel: ObservableObject {
 
-    @Published var showAlert = false
+    typealias CatalogUpdater = (CatalogEnvironment, @escaping (Catalog?, STError?) -> Void) -> Void
+
+    @Published var showCatalogConfirmation = false
+    @Published var showCatalogFeedback = false
+    @Published private(set) var isUpdatingCatalog = false
+    @Published private(set) var isBetaCatalogActivated: Bool
     @Published var alertTitle = ""
     @Published var alertMessage = ""
-    @Published var selectedEnv: CatalogEnvironment?
+    @Published private(set) var selectedEnv: CatalogEnvironment?
 
     private var betaTapCounter = 0
+    private let userDefaults: UserDefaults
+    private let updateCatalog: CatalogUpdater
+
+    init(userDefaults: UserDefaults = .standard,
+         updateCatalog: @escaping CatalogUpdater = { environment, completion in
+             BlueManager.shared.updateCatalog(with: environment, completion: completion)
+         }) {
+        self.userDefaults = userDefaults
+        self.updateCatalog = updateCatalog
+        isBetaCatalogActivated = userDefaults.bool(forKey: "isBetaCatalogActivated")
+    }
 
     var appName: String {
         var name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "App"
-        if UserDefaults.standard.bool(forKey: "isBetaCatalogActivated") {
+        if isBetaCatalogActivated {
             name += " (Beta)"
         }
         return name
@@ -40,6 +56,7 @@ final class AppInfoViewModel: ObservableObject {
 
     // MARK: - Secret Tap Combination
     func buildTapped() {
+        guard !isUpdatingCatalog, !showCatalogConfirmation, !showCatalogFeedback else { return }
         betaTapCounter += 1
 
         if betaTapCounter == 5 {
@@ -50,7 +67,7 @@ final class AppInfoViewModel: ObservableObject {
 
     // MARK: - Alert logic
     private func loadBetaAlert() {
-        if UserDefaults.standard.bool(forKey: "isBetaCatalogActivated") {
+        if isBetaCatalogActivated {
             alertTitle = "PROD Catalog"
             alertMessage = "Do you want to restore PRODUCTION Catalog?"
             selectedEnv = .prod
@@ -60,27 +77,40 @@ final class AppInfoViewModel: ObservableObject {
             selectedEnv = .dev
         }
 
-        showAlert = true
+        showCatalogConfirmation = true
+    }
+
+    func cancelCatalogActivation() {
+        selectedEnv = nil
+        showCatalogConfirmation = false
     }
 
     func activateCatalog() {
-        guard let env = selectedEnv else { return }
+        guard let env = selectedEnv, !isUpdatingCatalog else { return }
+        selectedEnv = nil
+        showCatalogConfirmation = false
+        isUpdatingCatalog = true
 
-        BlueManager.shared.updateCatalog(with: env) { catalog, error in
+        updateCatalog(env) { catalog, error in
             DispatchQueue.main.async {
+                self.isUpdatingCatalog = false
+
                 if let error {
                     self.alertTitle = "ERROR"
                     self.alertMessage = error.localizedDescription
                 } else if catalog != nil {
                     let isBeta = (env == .dev)
-                    UserDefaults.standard.set(isBeta, forKey: "isBetaCatalogActivated")
-
+                    self.userDefaults.set(isBeta, forKey: "isBetaCatalogActivated")
+                    self.isBetaCatalogActivated = isBeta
                     self.alertTitle = isBeta ? "BETA Catalog" : "PROD Catalog"
                     self.alertMessage = isBeta ?
                         "BETA Catalog Activated" :
                         "Production Catalog Activated"
+                } else {
+                    self.alertTitle = "ERROR"
+                    self.alertMessage = "The catalog could not be updated. Please try again."
                 }
-                self.showAlert = true
+                self.showCatalogFeedback = true
             }
         }
     }

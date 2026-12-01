@@ -128,7 +128,8 @@ public enum FeatureType: Equatable {
                 static let stm32NetworkStatus: UInt32 = 0x0000FE51
             }
             
-            internal static let heartRate: UInt32 = 0x00002a37
+            internal static let heartRate: UInt32 = 0x00002A37
+            internal static let BodySensorLocation: UInt32 = 0x00002A38
     
         }
     }
@@ -247,6 +248,7 @@ public enum FeatureType: Equatable {
     
     internal static let externalTypes: [FeatureType] = [
         .externalStandard(identifier: Mask.External.heartRate),
+        .externalStandard(identifier: Mask.External.BodySensorLocation),
         .externalSTM32WBOta(identifier: Mask.External.Stm32.rebootOtaMode),
         .externalSTM32WBOta(identifier: Mask.External.Stm32.otaControl),
         .externalSTM32WBOta(identifier: Mask.External.Stm32.otaWillReboot),
@@ -437,6 +439,7 @@ public extension FeatureType {
         case .externalStandard(let identifier):
             switch identifier {
             case Mask.External.heartRate: return (identifier, HeartRateFeature.self)
+            case Mask.External.BodySensorLocation: return (identifier, BodySensorLocationFeature.self)
             default:
                 return (identifier, UnkownFeature.self)
             }

@@ -63,23 +63,18 @@ public extension Catalog {
         return selectedFirmware
     }
 
-    func v2Firmware(with deviceId: String, firmwareId: String, checkCustomFirmware: Bool = true) -> Firmware? {
+    func v2Firmware(with deviceId: String, firmwareId: String) -> Firmware? {
         blueStSdkV2.first(where: {
-            if checkCustomFirmware {
-                return $0.deviceId.lowercased() == deviceId.lowercased() && $0.bleVersionId == 0xff ||
-                $0.deviceId.lowercased() == deviceId.lowercased() && $0.bleVersionIdHex.lowercased() == firmwareId.lowercased()
-            } else {
                 return $0.deviceId.lowercased() == deviceId.lowercased() && $0.bleVersionIdHex.lowercased() == firmwareId.lowercased()
-            }
         })
     }
 
-    func v2Firmware(with deviceId: String, name: String, checkCustomFirmware: Bool = true) -> Firmware? {
+    func v2Firmware(with deviceId: String, name: String) -> Firmware? {
 
-        v2Firmware(with: deviceId, names: [ name ], checkCustomFirmware: checkCustomFirmware)
+        v2Firmware(with: deviceId, names: [ name ])
     }
 
-    func v2Firmware(with deviceId: String, names: [String], checkCustomFirmware: Bool = true) -> Firmware? {
+    func v2Firmware(with deviceId: String, names: [String]) -> Firmware? {
 
         blueStSdkV2.first(where: { firmware in
             firmware.deviceId.lowercased() == deviceId.lowercased() && 

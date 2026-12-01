@@ -27,13 +27,18 @@ public class BlueCharacteristic {
 }
 
 public extension BlueCharacteristic {
+    var isNotifying: Bool { characteristic.isNotifying }
+
     func parse(_ data: Data, timestamp: UInt64, completion: @escaping (Feature, AnyFeatureSample?) -> Void) {
         var offset = 2
         
         for feature in features {
+            //it works because one feature without timestamp.. it's not a feature of BlueSTSDK-V1
+            // so it could be not packed with other features on the same characteristic.
+            let featureOffset = if( feature.hasTimeStamp) { offset } else {0}
             let newOffset = feature.update(with: timestamp,
                                            data: data,
-                                           offset: offset,
+                                           offset: featureOffset,
                                            mtu: maxMtu)
             
             offset += newOffset

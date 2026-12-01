@@ -367,7 +367,7 @@ public extension NodeType {
         }
     }
     
-    var schemaImageName: String? {
+    var schemaImageName: String {
         switch self {
         case .nucleo, .nucleoF401RE, .nucleoL053R8, .nucleoL476RG, .nucleoF446RE, .nucleoU575ZIQ, .nucleoU5A5ZJQ:
             return "schema_nucleo"

@@ -32,7 +32,7 @@ internal class DebugConsoleWithResumeFirmwareLoader: BaseFirmwareLoader {
     }
 
     override func console(_ console: DebugConsole, didReceiveErrorMessage message: String) {
-        guard let messageData = message.data(using: .isoLatin1) else {
+        guard let messageData = message.data(using: .isoLatin1), messageData.count >= 5 else {
             return
         }
 
@@ -40,12 +40,11 @@ internal class DebugConsoleWithResumeFirmwareLoader: BaseFirmwareLoader {
             return
         }
 
-        timeoutWorkItem?.cancel()
-
         let lastPacakgeReceved = UInt32(messageData.extractInt32(fromOffset: 1))
 
         messagesQueue.async { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, self.callback != nil else { return }
+            self.timeoutWorkItem?.cancel()
             STBlueSDK.log(text: "error -> \(self.numerOfPacketSent) to \(lastPacakgeReceved)")
             self.numerOfPacketSent = lastPacakgeReceved + 1
         }

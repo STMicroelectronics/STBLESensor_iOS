@@ -38,9 +38,12 @@ public struct SUIFirmwareSelectView: View {
         }
         .navigationTitle(Localizer.Firmware.Text.title.localized)
         .navigationBarTitleDisplayMode(.inline)
-        .disabled(viewModel.isUpgrading)
+        .stNavigationBarStyle()
+        .disabled(viewModel.upgradeState != .idle)
+        .navigationBarBackButtonHidden(viewModel.upgradeState != .idle)
+        .interactiveDismissDisabled(viewModel.upgradeState != .idle)
         .overlay {
-            if viewModel.isUpgrading {
+            if viewModel.upgradeState != .idle {
                 upgradeProgressOverlay
             }
         }
@@ -63,6 +66,7 @@ public struct SUIFirmwareSelectView: View {
             guard state == .succeeded else { return }
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2))
+                viewModel.finish()
                 onFinished()
                 dismiss()
             }
@@ -143,7 +147,7 @@ public struct SUIFirmwareSelectView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 12) {
-                Text("Upgrading…")
+                Text(viewModel.upgradeState == .succeeded ? "Firmware upgrade success" : "Upgrading…")
                     .font(.headline)
 
                 if case .upgrading(let progress) = viewModel.upgradeState {

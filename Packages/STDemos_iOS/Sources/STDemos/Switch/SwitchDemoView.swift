@@ -37,8 +37,7 @@ public struct SwitchDemoView: View {
         VStack(spacing: 16) {
             
             Text(title)
-                .font(.title)
-                .bold()
+                .font(.title3)
                 .foregroundColor(SUIColorLayout.primary.color)
                 .multilineTextAlignment(.center)
             

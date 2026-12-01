@@ -20,10 +20,16 @@ internal extension NodeService {
         }
 
         var writeChar = blueChar
+                
         
-        if !(blueChar.characteristic.isExtendedFeatureCaracteristics){
+//        val isExtendedFeatureCommand = featureCommand.feature.type == Feature.Type.EXTENDED ||
+//                        featureCommand.feature.type == Feature.Type.EXTERNAL_STM32 ||
+//                        featureCommand.feature.type == Feature.Type.EXTERNAL_BLUE_NRG_OTA
+//        
+        if !(blueChar.characteristic.isExtendedFeatureCaracteristics || blueChar.characteristic.isExternalType) {
             writeChar = node.characteristics.commandCharacteristic() ?? blueChar
         }
+        
 
         if !writeChar.characteristic.isCharacteristicCanBeWrite {
             return false

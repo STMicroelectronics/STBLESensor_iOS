@@ -23,25 +23,39 @@ public extension Demo {
             return AnyView(EnvironmentalDemoView(node: node))
         case .plot:
             return AnyView(PlotDemoView(node: node))
-            //        case .fft:
-            //        case .neaiAnomalyDetection:
-            //        case .neaiClassification:
-            //        case .neaiExtrapolation:
+        case .fft:
+            return AnyView(FFTDemoView(node: node))
+        case .neaiAnomalyDetection:
+            return AnyView(NEAIAnomalyDetectionDemoView(node: node))
+        case .neaiClassification:
+            return AnyView(NEAIClassificationDemoView(node: node))
+        case .neaiExtrapolation:
+            return AnyView(NEAIExtrapolationDemoView(node: node))
         case .predictiveMaintenance:
             return AnyView(PredictiveMaintenanceDemoView(node: node))
         case .highSpeedDataLog:
             return AnyView(LegacyView())
             //        case .highSpeedDataLog2:
             //        case .pnpLike:
-            //        case .extendedConfiguration:
+        case .extendedConfiguration:
+            return AnyView(ExtendedConfigurationDemoView(node: node))
         case .switchDemo:
             return AnyView(SwitchDemoView(node: node))
-            //        case .ledControl:
+        case .ledControl:
+            return AnyView(LedControlDemoView(node: node))
             //            return AnyView(LedControlView(node: node, rssi: param as? Int ?? 0))
-            //        case .heartRate:
-            //        case .blueVoice:
-            //        case .beamforming:
-            //        case .audioSourceLocalization:
+        case .heartRate:
+            return AnyView(HeartRateDemoView(node: node))
+        case .blueVoice:
+            return AnyView(BlueVoiceDemoView(node: node, apdcm: false))
+        case .blueVoiceAPDCM:
+            return AnyView(BlueVoiceDemoView(node: node, apdcm: true))
+        case .beamforming:
+            return AnyView(BeamFormingDemoView(node: node, apdcm: false))
+        case .beamformingAPDCM:
+            return AnyView(BeamFormingDemoView(node: node, apdcm: true))
+        case .audioSourceLocalization:
+            return AnyView(AudioSourceLocalizationDemoView(node: node))
         case .audioClassification:
             return AnyView(AudioClassificationDemoView(node: node))
             //        case .activityRecognition:
@@ -59,26 +73,34 @@ public extension Demo {
             return AnyView(GestureNavigationDemoView(node: node))
         case .jsonNfc:
             return AnyView(JsonNfcDemoView(node: node))
-            //        case .piano:
+        case .piano:
+            return AnyView(PianoDemoView(node: node))
         case .pedometer:
             return AnyView(PedometerDemoView(node: node))
         case .level:
             return AnyView(LevelDemoView(node: node))
         case .compass:
             return AnyView(CompassDemoView(node: node))
-            //        case .memsSensorFusion:
+        case .memsSensorFusion:
+            return AnyView(MEMSSensorFusionDemoView(node: node))
         case .memsGesture:
             return AnyView(MemsGestureDemoView(node: node))
-            //        case .motionAlgorithm:
+        case .motionAlgorithm:
+            return AnyView(MotionAlgorithmDemoView(node: node))
         case .carryPosition:
             return AnyView(CarryPositionDemoView(node: node))
         case .motionIntensity:
             return AnyView(MotionIntensityDemoView(node: node))
-            //        case .fitnessActivity:
-            //        case .accelerationEvent:
-            //        case .gnss:
-            //        case .colorAmbientLight:
-            //        case .tofMultiObject:
+        case .fitnessActivity:
+            return AnyView(FitnessActivityDemoView(node: node))
+        case .accelerationEvent:
+            return AnyView(AccelerationEventDemoView(node: node))
+        case .gnss:
+            return AnyView(GNSSDemoView(node: node))
+        case .colorAmbientLight:
+            return AnyView(ColorAmbientLightDemoView(node: node))
+        case .tofMultiObject:
+            return AnyView(ToFMultiObjectDemoView(node: node))
             //        case .proximity:
             //        case .qvar:
             //            return AnyView(LegacyView())
@@ -104,7 +126,8 @@ public extension Demo {
             return AnyView(LegacyView())
             //        case .rawPnPLControlled:
             //        case .smartMotorControl:
-            //        case .medicalSignal:
+        case .medicalSignal:
+            return AnyView(MedicalSignalDemoView(node: node))
             //        case .binaryContent:
             //        case .wbsOtaFuota:
             //            return FirmwareSelectPresenter(param: DemoParam<FirmwareSelect>(node: node, param: nil))

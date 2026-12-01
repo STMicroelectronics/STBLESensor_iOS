@@ -41,20 +41,19 @@ struct AppInfoView: View {
         .padding()
         .navigationTitle("Application Info")
         .navigationBarTitleDisplayMode(.inline)
-
-        // MARK: - Alert
-        .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
-
-            if viewModel.selectedEnv != nil {
-                Button("ACTIVATE") {
-                    viewModel.activateCatalog()
-                }
-
-                Button("CANCEL", role: .destructive) {}
-            } else {
-                Button("OK", role: .cancel) {}
+        .disabled(viewModel.isUpdatingCatalog)
+        .alert(viewModel.alertTitle, isPresented: $viewModel.showCatalogConfirmation) {
+            Button("ACTIVATE") {
+                viewModel.activateCatalog()
             }
-
+            Button("CANCEL", role: .cancel) {
+                viewModel.cancelCatalogActivation()
+            }
+        } message: {
+            Text(viewModel.alertMessage)
+        }
+        .alert(viewModel.alertTitle, isPresented: $viewModel.showCatalogFeedback) {
+            Button("OK", role: .cancel) {}
         } message: {
             Text(viewModel.alertMessage)
         }

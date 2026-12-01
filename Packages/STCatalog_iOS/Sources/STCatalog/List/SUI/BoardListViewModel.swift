@@ -119,6 +119,13 @@ public final class BoardListViewModel: ObservableObject {
             }
         }
 
+        if let nodeTypesFilter, !nodeTypesFilter.isEmpty {
+            merged = merged.filter { board in
+                guard let type = board.type else { return false }
+                return nodeTypesFilter.contains(type)
+            }
+        }
+
         if isGrouped {
             merged = merged.uniqued(on: { $0.friendlyName })
         }

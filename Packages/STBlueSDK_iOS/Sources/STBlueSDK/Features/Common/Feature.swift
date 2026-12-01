@@ -31,6 +31,8 @@ public protocol Feature: Loggable {
     var lastSample: AnyFeatureSample? { get }
     
     func changeName(newName: String)
+    
+    var hasTimeStamp: Bool { get }
 
     func update(with timestamp: UInt64, data: Data, offset: Int, mtu: Int) -> Int
 

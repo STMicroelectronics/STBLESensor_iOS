@@ -45,7 +45,9 @@ public class SessionServiceCore: SessionService, NetworkSession {
     public var temporaryIdToken: String?
 
     public var isTemporaryAuthenticated: Bool {
-        return temporaryToken != nil && temporaryIdToken != nil
+        guard let temporaryToken,
+              let token = try? decode(jwt: temporaryToken) else { return false }
+        return !token.expired
     }
 
     public var accessToken: String? {

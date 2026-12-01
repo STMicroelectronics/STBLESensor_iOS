@@ -32,9 +32,9 @@ extension MedicalInfo: CustomStringConvertible {
         
         let response: String =
         if signalType!.numberOfSignals == 1 {
-            "TimeStamp: \(internalTimeStamp!)\n\tSigType: \(signalType!.description)\n\tSamples: \(samples!)"
+            "TimeStamp: \(internalTimeStamp!)\n\tSigType: \(signalType!.description)\n\tNum Signals: \(signalType!.numberOfSignals)\n\tPrecision: \(signalType!.precision)\n\tSamples[\(samples!.count/signalType!.numberOfSignals)]:\n\(samples!)"
         } else {
-            "TimeStamp: \(internalTimeStamp!)\n\tSigType: \(signalType!.description)\n\tSamples: \(samples!.splitByChunk(signalType!.numberOfSignals))"
+            "TimeStamp: \(internalTimeStamp!)\n\tSigType: \(signalType!.description)\n\tNum Signals: \(signalType!.numberOfSignals)\n\tPrecision: \(signalType!.precision)\n\tSamples[\(samples!.count/signalType!.numberOfSignals)]:\n\(samples!.splitByChunk(signalType!.numberOfSignals))"
         }
 
         return response

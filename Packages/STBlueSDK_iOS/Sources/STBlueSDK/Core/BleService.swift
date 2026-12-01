@@ -144,6 +144,7 @@ extension BleService {
 
     func discoverServices(for peripheral: CBPeripheral) {
         discoveredServices.removeAll()
+        latestError = nil
         peripheral.discoverServices(nil)
     }
 
@@ -198,7 +199,10 @@ extension BleService: CBPeripheralDelegate {
         if let error = error {
             STBlueSDK.log(text: "Error discovering services for peripheral: \(peripheral.identifier.uuidString) - Error: \(error.localizedDescription)")
 
-            // TODO: update node state
+            delegates.forEach {
+                guard let delegate = $0.refItem as? BleServiceDelegate else { return }
+                delegate.service(self, didDiscoverServices: [], error: error)
+            }
             return
         }
 

@@ -1,6 +1,6 @@
 //
 //  HeartRateData.swift
-//  
+//
 //  Copyright (c) 2022 STMicroelectronics.
 //  All rights reserved.
 //
@@ -17,19 +17,37 @@ public struct HeartRateData {
     public let energyExpended: FeatureField<Int32>
     public let rrInterval: FeatureField<Float>
     
+    public let skinContactDetected: FeatureField<Bool>
+    public let skinContactSupported: FeatureField<Bool>
+    
     init(with data: Data, offset: Int) {
         
-        var currentOffset = 0
+        var currentOffset = offset
         let flags = data.extractUInt8(fromOffset: currentOffset)
         currentOffset += 1
+        
+        let skinContactDetected = Self.skinContactDetected(flags: flags)
+        self.skinContactDetected = FeatureField<Bool> (name: "skin Contact Detected",
+                                                       uom: "",
+                                                       min: false,
+                                                       max: true,
+                                                       value: skinContactDetected)
+        
+        let skinContactSupported = Self.skinContactSupported(flags: flags)
+        self.skinContactSupported = FeatureField<Bool>(name: "skin Contact Supported",
+                                                       uom: "",
+                                                       min: false,
+                                                       max: true,
+                                                       value: skinContactSupported)
+        
         
         let has8BitHeartRate = Self.has8BitHeartRate(flags: flags)
         let heartRate = has8BitHeartRate ? Int32(data.extractUInt8(fromOffset: currentOffset)) : Int32(data.extractUInt16(fromOffset: currentOffset, endian: .little))
         self.heartRate = FeatureField<Int32>(name: "Heart Rate",
-                                              uom: "bpm",
-                                              min: 0,
-                                              max: Int32.max,
-                                              value: heartRate)
+                                             uom: "bpm",
+                                             min: 0,
+                                             max: Int32.max,
+                                             value: heartRate)
         currentOffset += has8BitHeartRate ? 0 : 2
         
         let hasEnergyExpended = Self.hasEnergyExpended(flags: flags)
@@ -54,12 +72,22 @@ public struct HeartRateData {
 }
 
 private extension HeartRateData {
+    
     static func has8BitHeartRate(flags: UInt8) -> Bool {
         return (flags & 0x01) == 0
     }
     
     static func hasEnergyExpended(flags: UInt8) -> Bool {
         return (flags & 0x08) != 0
+    }
+    
+    static func skinContactDetected(flags: UInt8) -> Bool {
+        return (flags & 0x02) != 0
+    }
+    
+    static func skinContactSupported(flags: UInt8) -> Bool {
+        return (flags & 0x04) != 0
+        
     }
     
     static func hasRRInterval(flags: UInt8) -> Bool {
@@ -80,11 +108,11 @@ extension HeartRateData: CustomStringConvertible {
 
 extension HeartRateData: Loggable {
     public var logHeader: String {
-        "\(heartRate.logHeader),\(energyExpended.logHeader),\(rrInterval.logHeader)"
+        "\(heartRate.logHeader),\(energyExpended.logHeader),\(rrInterval.logHeader),\(skinContactDetected.logHeader),\(skinContactSupported.logHeader)"
     }
     
     public var logValue: String {
-        "\(heartRate.logValue),\(energyExpended.logValue),\(rrInterval.logValue)"
+        "\(heartRate.logValue),\(energyExpended.logValue),\(rrInterval.logValue),\(skinContactDetected.logValue),\(skinContactSupported.logValue)"
     }
     
 }

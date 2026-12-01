@@ -396,6 +396,10 @@ extension BlueManager: NodeServiceDelegate {
     }
 
     public func service(_ service: NodeService, didCompleteDiscoverWith error: Error?) {
+        if error != nil {
+            disconnect(service.node)
+            return
+        }
         service.node.state = .connected
         
         delegates.forEach { delegate in

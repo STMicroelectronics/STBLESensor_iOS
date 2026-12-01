@@ -14,9 +14,6 @@ import UIKit
 
 public struct SUINavigationStyle {
     public static var backButtonTintColor: UIColor {
-        if #available(iOS 26.0, *) {
-            return UIColor(SUIColorLayout.primary.color)
-        }
         return .white
     }
 
@@ -35,6 +32,7 @@ public struct SUINavigationStyle {
         UINavigationBar.appearance().scrollEdgeAppearance = appearance
         UINavigationBar.appearance().compactAppearance = appearance
 
+        UINavigationBar.appearance().barStyle = .black
         UINavigationBar.appearance().tintColor = backButtonTintColor
     }
     
@@ -53,5 +51,13 @@ public struct SUINavigationStyle {
         
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
+}
+
+public extension View {
+    func stNavigationBarStyle() -> some View {
+        toolbarBackground(SUIColorLayout.primary.color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }

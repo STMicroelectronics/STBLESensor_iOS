@@ -13,6 +13,11 @@ import Foundation
 
 public class HeartRateFeature: BaseFeature<HeartRateData> {
     
+    public required init(name: String, type: FeatureType) {
+        super.init(name: name, type: type)
+        hasTimeStamp = false
+    }
+    
     let packetLength = 2
     
     override func extractData<T>(with timestamp: UInt64, data: Data, offset: Int) -> FeatureExtractDataResult<T> {

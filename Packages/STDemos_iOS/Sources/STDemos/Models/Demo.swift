@@ -18,12 +18,14 @@ import STCore
 public enum Demo: String, CaseIterable, Codable {
     case flow
     case beamforming
+    case beamformingAPDCM
     case environmental
     case level
     case fitnessActivity
     case compass
     case highSpeedDataLog2
     case blueVoice
+    case blueVoiceAPDCM
     case gestureNavigation
     case neaiAnomalyDetection
     case neaiClassification
@@ -95,7 +97,9 @@ public extension Demo {
         .ledControl: "Led Control",
         .heartRate: "Heart Rate",
         .blueVoice: "Blue Voice",
+        .blueVoiceAPDCM: "Blue Voice APDCM",
         .beamforming: "BeamForming",
+        .beamformingAPDCM: "BeamForming APDCM",
         .audioSourceLocalization: "Audio Source Localization",
         .speechToText: "Speech to Text",
         .audioClassification: "Audio Classification",
@@ -179,8 +183,12 @@ public extension Demo {
         case .heartRate:
             return "Display the Heart Rate Bluetooth standard profile"
         case .blueVoice:
+            return "\'Bluevoice\' audio bluetooth streaming"
+        case .blueVoiceAPDCM:
             return "\'Bluevoice\' ADPCM audio bluetooth streaming"
         case .beamforming:
+            return "Combine signals from multiple omnidirectional microphones to synthesize a virtual microphone that captures sound from a specific direction"
+        case .beamformingAPDCM:
             return "Combine signals from multiple omnidirectional microphones to synthesize a virtual microphone that captures sound from a specific direction"
         case .audioSourceLocalization:
             return "Real time source localization algorithm using the signals acquired from multiple board's microphones"
@@ -301,7 +309,11 @@ public extension Demo {
             return SUIImageLayout.image(with: "demo_heart_rate", in: STUI.bundle)
         case .blueVoice:
             return SUIImageLayout.image(with: "demo_bluevoice", in: STUI.bundle)
+        case .blueVoiceAPDCM:
+            return SUIImageLayout.image(with: "demo_bluevoice", in: STUI.bundle)
         case .beamforming:
+            return SUIImageLayout.image(with: "demo_beamforming", in: STUI.bundle)
+        case .beamformingAPDCM:
             return SUIImageLayout.image(with: "demo_beamforming", in: STUI.bundle)
         case .audioSourceLocalization:
             return SUIImageLayout.image(with: "demo_source_localization", in: STUI.bundle)
@@ -420,7 +432,11 @@ public extension Demo {
             return ImageLayout.image(with: "demo_heart_rate", in: STUI.bundle)
         case .blueVoice:
             return ImageLayout.image(with: "demo_bluevoice", in: STUI.bundle)
+        case .blueVoiceAPDCM:
+            return ImageLayout.image(with: "demo_bluevoice", in: STUI.bundle)
         case .beamforming:
+            return ImageLayout.image(with: "demo_beamforming", in: STUI.bundle)
+        case .beamformingAPDCM:
             return ImageLayout.image(with: "demo_beamforming", in: STUI.bundle)
         case .audioSourceLocalization:
             return ImageLayout.image(with: "demo_source_localization", in: STUI.bundle)
@@ -541,8 +557,12 @@ public extension Demo {
             return [ .health ]
         case .blueVoice:
             return [ .audio ]
+        case .blueVoiceAPDCM:
+            return [ .audio ]
         case .beamforming:
             return [ .audio ]
+        case .beamformingAPDCM:
+            return [.audio]
         case .audioSourceLocalization:
             return [ .audio ]
         case .speechToText:
@@ -698,18 +718,24 @@ public extension Demo {
             return [ HeartRateFeature.self ]
         case .blueVoice:
             return [
+                OpusAudioConfFeature.self,
+                OpusAudioFeature.self
+            ]
+        case .blueVoiceAPDCM:
+            return [
                 ADPCMAudioSyncFeature.self,
-                ADPCMAudioFeature.self,
+                ADPCMAudioFeature.self
+            ]
+        case .beamforming:
+            return [
                 OpusAudioConfFeature.self,
                 OpusAudioFeature.self,
                 BeamFormingFeature.self
             ]
-        case .beamforming:
+        case .beamformingAPDCM:
             return [
                 ADPCMAudioSyncFeature.self,
                 ADPCMAudioFeature.self,
-//                OpusAudioConfFeature.self,
-                OpusAudioFeature.self,
                 BeamFormingFeature.self
             ]
         case .audioSourceLocalization:
@@ -827,7 +853,7 @@ public extension Demo {
     
     var allFeaturesMandatory: Bool {
         switch self {
-        case .highSpeedDataLog2, .blueVoice, .extendedConfiguration, .ledControl, .multiNN, .beamforming, .rawPnPLControlled, .smartMotorControl, .binaryContent:
+        case .highSpeedDataLog2, .blueVoice, .blueVoiceAPDCM , .extendedConfiguration, .ledControl, .multiNN, .beamforming, .beamformingAPDCM,  .rawPnPLControlled, .smartMotorControl, .binaryContent:
             return true
         default:
             return false
@@ -845,14 +871,6 @@ public extension Demo {
     
     func presenter(with node: Node, param: Any? = nil) -> Presenter {
         switch self {
-        case .fft:
-            return FFTPresenter(param: DemoParam<Void>(node: node))
-        case .neaiAnomalyDetection:
-            return NEAIAnomalyDetectionPresenter(param: DemoParam<Void>(node: node))
-        case .neaiClassification:
-            return NEAIClassificationPresenter(param: DemoParam<Void>(node: node))
-        case .neaiExtrapolation:
-            return NEAIExtrapolationPresenter(param: DemoParam<Void>(node: node))
         case .highSpeedDataLog2:
             return HSDPresenter(param: DemoParam<Void>(node: node, showTabBar: true))
         case .pnpLike:
@@ -860,38 +878,10 @@ public extension Demo {
                 return PnpLPresenter(param: DemoParam<[PnpLContent]>(node: node, param: nil))
             }
             return PnpLPresenter(type: param.type, param: DemoParam<[PnpLContent]>(node: node, param: param.contents))
-        case .extendedConfiguration:
-            return ExtendedConfigurationPresenter(param: DemoParam<Void>(node: node))
-        case .ledControl:
-            return STM32WBLedButtonControlPresenter(rssi: param as? Int ?? 0, param: DemoParam<Void>(node: node))
-        case .heartRate:
-            return HeartRatePresenter(param: DemoParam<Void>(node:node))
-        case .blueVoice:
-            return BlueVoicePresenter(param: DemoParam<Void>(node: node))
-        case .beamforming:
-            return BeamFormingPresenter(param: DemoParam<Void>(node: node))
-        case .audioSourceLocalization:
-            return AudioSourceLocalizationPresenter(param: DemoParam<Void>(node: node))
         case .multiNN:
             return MultiNeuralNetworkPresenter(param: DemoParam<Void>(node:node))
         case .flow:
             return FlowMainPresenter(param: DemoParam<Void>(node: node, showTabBar: true))
-        case .piano:
-           return PianoPresenter(param: DemoParam<Void>(node: node))
-        case .memsSensorFusion:
-            return MEMSSensorFusionPresenter(param: DemoParam<Void>(node: node))
-        case .motionAlgorithm:
-            return MotionAlgorithmsPresenter(param: DemoParam<Void>(node: node))
-        case .fitnessActivity:
-            return FitnessActivityPresenter(param: DemoParam<Void>(node: node))
-        case .accelerationEvent:
-            return AccelerationEventPresenter(param: DemoParam<Void>(node: node))
-        case .gnss:
-            return GNSSPresenter(param: DemoParam<Void>(node: node))
-        case .colorAmbientLight:
-            return ColorAmbientLightPresenter(param: DemoParam<Void>(node: node))
-        case .tofMultiObject:
-            return ToFMultiObjectPresenter(param: DemoParam<Void>(node: node))
         case .proximity:
             return ProximityGesturePresenter(param: DemoParam<Void>(node: node))
 //        case .qvar:
@@ -900,8 +890,6 @@ public extension Demo {
             return RawPnPLControlledPresenter(param: DemoParam<Void>(node: node))
         case .smartMotorControl:
             return SmartMotorControlPresenter(param: DemoParam<Void>(node: node, showTabBar: true))
-        case .medicalSignal:
-            return MedicalSignalPresenter(param: DemoParam<Void>(node: node))
         case .binaryContent:
             return  BinaryContentPresent(param: DemoParam<Void>(node: node))
         case .wbsOtaFuota:
@@ -965,6 +953,48 @@ public extension Demo {
         case .predictiveMaintenance:
             return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
         case .switchDemo:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .ledControl:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .fft:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .memsSensorFusion:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .piano:
+           return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .fitnessActivity:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .motionAlgorithm:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .accelerationEvent:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .heartRate:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .medicalSignal:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .gnss:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .tofMultiObject:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .colorAmbientLight:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .audioSourceLocalization:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .blueVoice:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .blueVoiceAPDCM:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .beamforming:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .beamformingAPDCM:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .neaiAnomalyDetection:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .neaiClassification:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .neaiExtrapolation:
+            return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
+        case .extendedConfiguration:
             return LegacyPresenter(param: DemoParam<String>(node: node, param: "---"))
         }
     }

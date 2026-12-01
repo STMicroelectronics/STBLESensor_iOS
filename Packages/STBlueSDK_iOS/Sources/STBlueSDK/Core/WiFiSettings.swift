@@ -31,4 +31,8 @@ public struct WiFiSettings: Codable {
         self.password = password
         self.securityType = securityType
     }
+    
+    var isValid: Bool {
+        return (ssid != nil && !ssid!.isEmpty) && (password != nil && !password!.isEmpty) && (securityType != nil)
+    }
 }

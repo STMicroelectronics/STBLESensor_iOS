@@ -54,6 +54,7 @@ public struct DemoListView: View {
         .listStyle(.plain)
         .navigationTitle(Localizer.DemoList.Text.title.localized)
         .navigationBarTitleDisplayMode(.inline)
+        .stNavigationBarStyle()
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 STToolbarEditButton()
@@ -103,11 +104,13 @@ public struct DemoListView: View {
                     swiftUIView
                         .navigationTitle(demo.title)
                         .navigationBarTitleDisplayMode(.inline)
+                        .stNavigationBarStyle()
                         .enablingNotifications(for: viewModel.node, demo: demo, automaticNotification: demo.automaticNotification)
                 } else {
                     DemoPresenterWrapper(demo: demo, node: viewModel.node)
                         .navigationTitle(demo.title)
                         .navigationBarTitleDisplayMode(.inline)
+                        .stNavigationBarStyle()
                         .ignoresSafeArea()
                 }
             case .firmwareUpgrade(let configuration):

@@ -107,16 +107,26 @@ public protocol Network {
 public class NetworkService: NSObject, Network {
     public var timeout: TimeInterval = 5.0
     public var pinnedCertificates: [SecCertificate] = []
+    public var userAgent: String?
 
     static let defaultHeaders = [
         "Content-Type": "application/json",
         "cache-control": "no-cache"
     ]
 
-    public convenience init(timeout: TimeInterval, pinnedCertificates: [SecCertificate]) {
+    public convenience init(timeout: TimeInterval, pinnedCertificates: [SecCertificate], userAgent: String? = nil) {
         self.init()
         self.timeout = timeout
         self.pinnedCertificates = pinnedCertificates
+        self.userAgent = userAgent
+    }
+
+    private func makeConfiguration() -> URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        if let userAgent {
+            configuration.httpAdditionalHeaders = ["User-Agent": userAgent]
+        }
+        return configuration
     }
 
     internal func buildHeaders(authentication: Authentication,
@@ -164,7 +174,7 @@ public class NetworkService: NSObject, Network {
                      dateDecodingStrategy: JSONDecoder.DateDecodingStrategy,
                      rootKey: String?, delegate: SessionDelegate? = nil) throws -> AnyPublisher<Response<Output>, STError> where Output: Decodable {
 
-        let session = URLSession(configuration: .ephemeral,
+        let session = URLSession(configuration: makeConfiguration(),
                                  delegate: delegate ?? SessionDelegate(pinnedCertificates: self.pinnedCertificates),
                                  delegateQueue: nil)
         return session
@@ -193,7 +203,7 @@ public class NetworkService: NSObject, Network {
         request.allHTTPHeaderFields = headers
         request.timeoutInterval = timeout
 
-        let session = URLSession(configuration: .ephemeral,
+        let session = URLSession(configuration: makeConfiguration(),
                                  delegate: SessionDelegate(pinnedCertificates: self.pinnedCertificates),
                                  delegateQueue: nil)
 
@@ -226,7 +236,7 @@ public class NetworkService: NSObject, Network {
 
         request.timeoutInterval = timeout
 
-        let session = URLSession(configuration: .ephemeral,
+        let session = URLSession(configuration: makeConfiguration(),
                                  delegate: SessionDelegate(pinnedCertificates: self.pinnedCertificates),
                                  delegateQueue: nil)
 
@@ -277,7 +287,9 @@ public class NetworkService: NSObject, Network {
             } else if params.keys.count > 0 {
                 request.httpBody = encodeParameters(parameters: params)
             }
-
+            
+            if let userAgent { request.setValue(userAgent, forHTTPHeaderField: "User-Agent") }
+            
             return try run(request,
                            dateDecodingStrategy: dateDecodingStrategy,
                            rootKey: rootKey,

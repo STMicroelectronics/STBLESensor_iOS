@@ -24,10 +24,11 @@ struct SUINodeListView: View {
 
     @State private var showFileImporter = false
     @State private var showAppInfoSheet = false
+    @AppStorage("isBetaCatalogActivated") private var isBetaCatalogActivated = false
     @State private var showProfile = false
     @State private var showDTDLImporter = false
     @State private var showFilter = false
-    @State private var minRSSI: Int = -100
+    @Environment(\.scenePhase) private var scenePhase
 
     func showAppInfo() { showAppInfoSheet = true }
     func changeProfile() { showProfile = true }
@@ -41,25 +42,12 @@ struct SUINodeListView: View {
         ZStack {
             Color(uiColor: .systemGroupedBackground).edgesIgnoringSafeArea(.all)
 
-            if viewModel.discoveredNodes.isEmpty {
-                SUINoResultView(action: {
-                })
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: 16) {
-
-//                     NODE LIST HEADER TEXT
-//                     welcomeHeader
-
-                        ForEach(viewModel.filteredNodes, id: \.address) { node in
-                            NodeRowView(node: node, viewModel: viewModel)
-                                .onTapGesture {
-                                    viewModel.connect(to: node)
-                                }
-                        }
-                    }
-                    .padding(.vertical)
-                }
+            NodeDiscoveryList(discovery: viewModel.discovery) { node in
+                NodeRowView(node: node, viewModel: viewModel)
+            } emptyContent: {
+                SUINoResultView(action: {})
+            } footer: {
+                SwiftUI.EmptyView()
             }
 
             if viewModel.isConnecting {
@@ -67,11 +55,9 @@ struct SUINodeListView: View {
             }
 
         }
-        .refreshable {
-            await refreshNodes()
-        }
         .navigationTitle("Available Boards")
         .navigationBarTitleDisplayMode(.inline)
+        .stNavigationBarStyle()
         .toolbar {
             ToolbarItemGroup {
                 STToolbarButton {
@@ -104,10 +90,11 @@ struct SUINodeListView: View {
                 nodeListMenu
             }
         }
-        .onAppear { viewModel.startDiscovery() }
-        .onDisappear {
-            viewModel.stopDiscovery()
-            viewModel.cancelConnectionAttempt()
+        .onAppear { viewModel.start() }
+        .onDisappear { viewModel.stop() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { viewModel.enterBackground() }
+            else if phase == .active { viewModel.enterForeground() }
         }
         .alert(
             "Connection failed",
@@ -134,6 +121,21 @@ struct SUINodeListView: View {
                 }
             }
         }
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: [.data]
+        ) { result in
+            if case let .success(url) = result {
+                BlueManager.shared.updateCustomCatalog(with: url) { _, error in
+                    if let error {
+                        print(error.localizedDescription)
+                    } else {
+                        viewModel.stop()
+                        viewModel.start()
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $showAppInfoSheet) {
             NavigationView {
                 AppInfoView()
@@ -147,15 +149,10 @@ struct SUINodeListView: View {
             }
         }
         .sheet(isPresented: $showFilter) {
-            SUINodeFilterView(
-                currentValue: minRSSI,
-                onValueChanged: { newValue in
-                    minRSSI = newValue
-                    viewModel.updateRSSIFilter(newValue)
-                },
-                onDismiss: {
-                    showFilter = false
-                }
+            NodeDiscoveryRSSIFilter(
+                minRSSI: $viewModel.minRSSI,
+                title: "RSSI Filter",
+                tint: SUIColorLayout.secondary.color
             )
             .presentationDetents([.height(200)])
             .presentationDragIndicator(.visible)
@@ -170,43 +167,6 @@ struct SUINodeListView: View {
         .tint(SUIColorLayout.primary.color)
         .disabled(viewModel.isConnecting)
 
-    }
-
-//    NODE LIST HEADER
-//    var welcomeHeader: some View {
-//        Text("Welcome to ST BLE Sensor")
-//            .font(.subheadline)
-//            .foregroundColor(.secondary)
-//            .padding()
-//    }
-//
-//    FLOATING REFRESH BUTTON
-//    var refreshButton: some View {
-//        Button(action: { viewModel.toggleDiscovery() }) {
-//            ZStack {
-//                Circle()
-//                    .fill(Color.blue)
-//                    .frame(width: 60, height: 60)
-//                    .shadow(radius: 4)
-//
-//                Image(systemName: "arrow.clockwise")
-//                    .foregroundColor(.white)
-//                    .font(.title2)
-//                    .rotationEffect(.degrees(viewModel.isDiscovering ? 360 : 0))
-//                    .animation(viewModel.isDiscovering ?
-//                               Animation.linear(duration: 1).repeatForever(autoreverses: false) :
-//                               .default, value: viewModel.isDiscovering)
-//            }
-//        }
-//        .padding(.bottom, 20)
-//    }
-
-    private func refreshNodes() async {
-        viewModel.stopDiscovery()
-
-        try? await Task.sleep(for: .milliseconds(300))
-
-        viewModel.startDiscovery()
     }
 
 }
@@ -334,7 +294,7 @@ extension SUINodeListView {
 extension SUINodeListView {
     var appVersionTitle: String {
         var name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "App"
-        if UserDefaults.standard.bool(forKey: "isBetaCatalogActivated") {
+        if isBetaCatalogActivated {
             name += " (Beta)"
         }
         return "\(name) v\(STCore.appShortVersion)"

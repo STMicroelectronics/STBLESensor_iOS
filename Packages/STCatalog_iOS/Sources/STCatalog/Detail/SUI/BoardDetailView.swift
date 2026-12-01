@@ -81,6 +81,7 @@ struct BoardDetailView: View {
             Localizer.CatalogDetail.Text.title.localized
         )
         .navigationBarTitleDisplayMode(.inline)
+        .stNavigationBarStyle()
         .onAppear {
             viewModel.trackAnalytics()
         }

@@ -50,6 +50,7 @@ public struct BoardListView: View {
         .listStyle(.plain)
         .navigationTitle(Localizer.Catalog.Text.title.localized)
         .navigationBarTitleDisplayMode(.inline)
+        .stNavigationBarStyle()
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 STToolbarButton {

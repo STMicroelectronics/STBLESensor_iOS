@@ -1,6 +1,6 @@
 //
 //  AudioPlayer.swift
-//  
+//
 //  Copyright (c) 2022 STMicroelectronics.
 //  All rights reserved.
 //
@@ -49,16 +49,24 @@ public class AudioPlayer {
     // when an audio buffer is free it will be filled with sample from this object
     private var syncAudioQueue: BlueVoiceSyncQueue
     
-    private var isMute: Bool = false
-    
     private var isPlayBackStart = false
+
+    public var volume: Float = 1.0 {
+        didSet {
+            let clampedVolume = min(max(volume, 0.0), 1.0)
+            volume = clampedVolume
+            if let queue = queue {
+                AudioQueueSetParameter(queue, kAudioQueueParam_Volume, clampedVolume)
+            }
+        }
+    }
     
     public var mute: Bool = false {
         didSet {
-            if mute {
-                AudioQueueSetParameter(queue!, kAudioQueueParam_Volume, 0.0)
-            } else {
-                AudioQueueSetParameter(queue!, kAudioQueueParam_Volume, 1.0)
+            if let queue = queue {
+                AudioQueueSetParameter(queue,
+                                       kAudioQueueParam_Volume,
+                                       mute ? 0.0 : volume)
             }
         }
     }

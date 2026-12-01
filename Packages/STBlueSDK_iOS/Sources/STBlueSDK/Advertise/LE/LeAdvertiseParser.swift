@@ -13,6 +13,8 @@ import Foundation
 import CoreBluetooth
 
 open class LeAdvertiseParser: LeAdvertiseFilter {
+
+    public init() {}
     
     private static let minProtocolVersionSupported: UInt8 = 0x03
     private static let maxProtocolVersionSupported: UInt8 = 0x03

@@ -16,7 +16,7 @@ private enum AccelerationEventCommandPayload: UInt8 {
     case disable = 0x00
 }
 
-public enum AccelerationEventCommand: FeatureCommandType {
+public enum AccelerationEventCommand: FeatureCommandType, Equatable {
     case orientation(enabled: Bool)
     case multiple(enabled: Bool)
     case tilt(enabled: Bool)
@@ -164,9 +164,14 @@ public struct AccelerationEventData {
     
     init(eventAndPedometerWith data: Data, offset: Int) {
         
-        let event = UInt16(data.extractUInt8(fromOffset: offset)) | AccelerationEventType.pedometer.rawValue
         let numberOfSteps = data.extractUInt16(fromOffset: offset + 1)
         
+        let event = if(numberOfSteps != 0) {
+            UInt16(data.extractUInt8(fromOffset: offset)) | AccelerationEventType.pedometer.rawValue
+        } else {
+            UInt16(data.extractUInt8(fromOffset: offset))
+        }
+        
         self.event = FeatureField<AccelerationEventType>(name: "Event",
                                                          uom: nil,
                                                          min: AccelerationEventType.none,
@@ -180,39 +185,39 @@ public struct AccelerationEventData {
                                           value: numberOfSteps)
     }
     
-    init(pedometerWith data: Data, offset: Int) {
-        
-        let numberOfSteps = data.extractUInt16(fromOffset: offset)
-        
-        self.event = FeatureField<AccelerationEventType>(name: "Event",
-                                                         uom: nil,
-                                                         min: AccelerationEventType.none,
-                                                         max: AccelerationEventType.pedometer,
-                                                         value: AccelerationEventType.pedometer)
-        
-        self.steps = FeatureField<UInt16>(name: "nSteps",
-                                          uom: nil,
-                                          min: 0,
-                                          max: UInt16.max,
-                                          value: numberOfSteps)
-    }
-    
-    init(eventWith data: Data, offset: Int) {
-        
-        let event = UInt16(data.extractUInt8(fromOffset: offset))
-        
-        self.event = FeatureField<AccelerationEventType>(name: "Event",
-                                                         uom: nil,
-                                                         min: AccelerationEventType.none,
-                                                         max: AccelerationEventType.pedometer,
-                                                         value: AccelerationEventType(rawValue: event))
-        
-        self.steps = FeatureField<UInt16>(name: "nSteps",
-                                          uom: nil,
-                                          min: 0,
-                                          max: 2000,
-                                          value: nil)
-    }
+//    init(pedometerWith data: Data, offset: Int) {
+//        
+//        let numberOfSteps = data.extractUInt16(fromOffset: offset)
+//        
+//        self.event = FeatureField<AccelerationEventType>(name: "Event",
+//                                                         uom: nil,
+//                                                         min: AccelerationEventType.none,
+//                                                         max: AccelerationEventType.pedometer,
+//                                                         value: AccelerationEventType.pedometer)
+//        
+//        self.steps = FeatureField<UInt16>(name: "nSteps",
+//                                          uom: nil,
+//                                          min: 0,
+//                                          max: UInt16.max,
+//                                          value: numberOfSteps)
+//    }
+//    
+//    init(eventWith data: Data, offset: Int) {
+//        
+//        let event = UInt16(data.extractUInt8(fromOffset: offset))
+//        
+//        self.event = FeatureField<AccelerationEventType>(name: "Event",
+//                                                         uom: nil,
+//                                                         min: AccelerationEventType.none,
+//                                                         max: AccelerationEventType.pedometer,
+//                                                         value: AccelerationEventType(rawValue: event))
+//        
+//        self.steps = FeatureField<UInt16>(name: "nSteps",
+//                                          uom: nil,
+//                                          min: 0,
+//                                          max: 2000,
+//                                          value: nil)
+//    }
 }
 
 extension AccelerationEventData: CustomStringConvertible {

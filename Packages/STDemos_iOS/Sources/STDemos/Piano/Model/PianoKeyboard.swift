@@ -15,6 +15,9 @@ public class PianoKeyboard: ObservableObject {
     static let numberWhiteKeys = 14
     static let numberBlackKeys = 10
     
+    // White-key indexes that have a corresponding black key.
+    private let blackKeyWhiteIndexes = [0, 1, 3, 4, 5, 7, 8, 10, 11, 12]
+    
     private  let keyByte: [Int8] = [
         1, //NOTE_C1
         2, // NOTE_CS1
@@ -58,27 +61,7 @@ public class PianoKeyboard: ObservableObject {
         }
     }
     
-    func updateKeyDimensions(geometry: GeometryProxy?) {
-        if geometry != nil {
-            let width = geometry!.size.width
-            let height = geometry!.size.height
-            let keyHeight = height / CGFloat(PianoKeyboard.numberWhiteKeys)
-            var blackKeyNum = 0
-            
-            
-            for key in 0..<PianoKeyboard.numberWhiteKeys {
-                whiteKeys[key].centerX = width * 0.5
-                whiteKeys[key].centerY = CGFloat(key) * keyHeight + keyHeight*0.5
-                whiteKeys[key].width = width
-                whiteKeys[key].height = keyHeight
-                if (key != 2 && key != 6 && key != 9 && key != 13) {
-                    blackKeys[blackKeyNum].centerX = width * 0.7
-                    blackKeys[blackKeyNum].centerY = CGFloat(key+1) * keyHeight
-                    blackKeys[blackKeyNum].width = width * 0.6
-                    blackKeys[blackKeyNum].height = keyHeight * 0.7
-                    blackKeyNum += 1
-                }
-            }
-        }
+    func blackKeyIndex(for whiteKeyIndex: Int) -> Int? {
+        blackKeyWhiteIndexes.firstIndex(of: whiteKeyIndex)
     }
 }

@@ -37,13 +37,19 @@ public class AccelerationEventFeature: BaseFeature<AccelerationEventData>, Comma
     
     override func extractData<T>(with timestamp: UInt64, data: Data, offset: Int) -> FeatureExtractDataResult<T> {
 
-        if data.count - offset >= 3 {
-            return extractEventAndPedomiterData(with: timestamp, data: data, offset: offset)
-        } else if data.count - offset >= 2 && isPedometerEnabled {
-            return extractPedometerData(with: timestamp, data: data, offset: offset)
-        } else {
-            return extractEventData(with: timestamp, data: data, offset: offset)
+//        if data.count - offset >= 3 {
+//            return extractEventAndPedomiterData(with: timestamp, data: data, offset: offset)
+//        } else if data.count - offset >= 2 && isPedometerEnabled {
+//            return extractPedometerData(with: timestamp, data: data, offset: offset)
+//        } else {
+//            return extractEventData(with: timestamp, data: data, offset: offset)
+//        }
+        
+        if data.count - offset < 3 {
+            return (FeatureSample(with: timestamp, data: data as? T, rawData: data), 0)
         }
+        
+        return extractEventAndPedomiterData(with: timestamp, data: data, offset: offset)
     }
 
     public override func parse(commandResponse response: FeatureCommandResponse) -> FeatureCommandResponse {
@@ -63,20 +69,20 @@ private extension AccelerationEventFeature {
         return (FeatureSample(with: timestamp, data: parsedData as? T, rawData: data), 3)
     }
     
-    func extractPedometerData<T>(with timestamp: UInt64, data: Data, offset: Int) -> FeatureExtractDataResult<T> {
-        let parsedData = AccelerationEventData(pedometerWith: data, offset: offset)
-        
-        return (FeatureSample(with: timestamp, data: parsedData as? T, rawData: data), 2)
-    }
-    
-    func extractEventData<T>(with timestamp: UInt64, data: Data, offset: Int) -> FeatureExtractDataResult<T> {
-        
-        if data.count - offset < 1 {
-            return (FeatureSample(with: timestamp, data: data as? T, rawData: data), 0)
-        }
-        
-        let parsedData = AccelerationEventData(eventWith: data, offset: offset)
-        
-        return (FeatureSample(with: timestamp, data: parsedData as? T, rawData: data), 1)
-    }
+//    func extractPedometerData<T>(with timestamp: UInt64, data: Data, offset: Int) -> FeatureExtractDataResult<T> {
+//        let parsedData = AccelerationEventData(pedometerWith: data, offset: offset)
+//        
+//        return (FeatureSample(with: timestamp, data: parsedData as? T, rawData: data), 2)
+//    }
+//    
+//    func extractEventData<T>(with timestamp: UInt64, data: Data, offset: Int) -> FeatureExtractDataResult<T> {
+//        
+//        if data.count - offset < 1 {
+//            return (FeatureSample(with: timestamp, data: data as? T, rawData: data), 0)
+//        }
+//        
+//        let parsedData = AccelerationEventData(eventWith: data, offset: offset)
+//        
+//        return (FeatureSample(with: timestamp, data: parsedData as? T, rawData: data), 1)
+//    }
 }

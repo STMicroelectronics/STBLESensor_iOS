@@ -52,18 +52,21 @@ struct DemoGroupFilterView: View {
 
                 filtersSection
             }
+            .stNavigationBarStyle()
             .toolbar {
 
                 ToolbarItem(placement: .cancellationAction) {
 
-                    Button(Localizer.Common.cancel.localized) {
+                    STToolbarButton {
                         dismiss()
+                    } label: {
+                        Text(Localizer.Common.cancel.localized)
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
 
-                    Button(Localizer.Common.ok.localized) {
+                    STToolbarButton {
 
                         completion(
                             FilterParameters(
@@ -73,6 +76,8 @@ struct DemoGroupFilterView: View {
                         )
 
                         dismiss()
+                    } label: {
+                        Text(Localizer.Common.ok.localized)
                     }
                 }
             }

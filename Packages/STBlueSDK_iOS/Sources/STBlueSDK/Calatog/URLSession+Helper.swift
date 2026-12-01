@@ -78,7 +78,12 @@ internal extension URLSession {
 
         dataTask(with: request) { (data, response, error) in
 
-            guard let data = data else { return }
+            guard let data = data else {
+                DispatchQueue.main.async {
+                    completion(.failure(.server(error: error ?? URLError(.badServerResponse))))
+                }
+                return
+            }
             do {
                 let object = try JSONDecoder().decode(T.self, from: data)
                 DispatchQueue.main.async {

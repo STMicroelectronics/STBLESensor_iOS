@@ -48,7 +48,6 @@
 		C25D91F5AEB597A7FA4389F8 /* STWelcome in Frameworks */ = {isa = PBXBuildFile; productRef = FA8A456F9E4335F8300CCEF2 /* STWelcome */; };
 		C274F2D898C01BB0E0CFBD93 /* NodeListPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6913EA8948CAEC99D791B21 /* NodeListPresenter.swift */; };
 		C3A3CEA7FF3BD9523EDCBA63 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47800834A35886E1C5C97927 /* AppDelegate.swift */; };
-		C50930D034FEF9E059B021E5 /* art.scnassets in Resources */ = {isa = PBXBuildFile; fileRef = E2BBC4001224B2E404697989 /* art.scnassets */; };
 		C575A235E96869DC4CD37EDD /* EmptyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 927B5BBF4B92A49098A66FB7 /* EmptyViewController.swift */; };
 		CC3F598CB002C0296BC92143 /* Localizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0806C7ECA51B4510D9BD44 /* Localizer.swift */; };
 		CD997EC3254FDC5D43764052 /* SUINoResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5DA3865B26D8C1FA20A8B6 /* SUINoResultView.swift */; };
@@ -114,7 +113,6 @@
 		DD2D8F68F0408E18EE333FCE /* STDemos_iOS */ = {isa = PBXFileReference; lastKnownFileType = folder; name = STDemos_iOS; path = Packages/STDemos_iOS; sourceTree = SOURCE_ROOT; };
 		E119CEA4C67493128ED74EF4 /* NodeFilterPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeFilterPresenter.swift; sourceTree = "<group>"; };
 		E29765FE03716B919A5A9801 /* Localizer+Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Localizer+Helper.swift"; sourceTree = "<group>"; };
-		E2BBC4001224B2E404697989 /* art.scnassets */ = {isa = PBXFileReference; lastKnownFileType = wrapper.scnassets; path = art.scnassets; sourceTree = "<group>"; };
 		E4BD1A7E2863740668A45ADA /* NoResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoResultView.swift; sourceTree = "<group>"; };
 		EA7E62B4F3744A10A51CC108 /* AppInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfoView.swift; sourceTree = "<group>"; };
 		EC34DCD11E2D82ACD8473898 /* NodeRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeRowView.swift; sourceTree = "<group>"; };
@@ -356,7 +354,6 @@
 		DBC3E91B46E39D8A0EB3EB44 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				E2BBC4001224B2E404697989 /* art.scnassets */,
 				6E86E21E557FECE1B9050831 /* Assets.xcassets */,
 				8B8059FFF983ABDDC474C79E /* License.md */,
 				FE4DAEADFB0782E33F7B7386 /* NEAILogoWhite.gif */,
@@ -413,7 +410,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				ORGANIZATIONNAME = STMicroelectronics;
 				TargetAttributes = {
 					87318E3C85263708A2939843 = {
@@ -464,7 +461,6 @@
 				5DB52D8FAB36E5015B9FF78B /* NEAILogoWhite.gif in Resources */,
 				3AD8D178E8967F5CDF3E929D /* NodeCell.xib in Resources */,
 				41CB7F1E907065626116CD01 /* NodeListView.xib in Resources */,
-				C50930D034FEF9E059B021E5 /* art.scnassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

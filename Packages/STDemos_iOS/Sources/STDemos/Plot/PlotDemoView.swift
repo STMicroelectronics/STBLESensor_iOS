@@ -78,21 +78,29 @@ public struct PlotDemoView: View {
                 
             }.frame(maxWidth: .infinity).padding(16)
             
-            Text(viewModel.yAxisTitleLabel)
-                .frame(maxWidth: .infinity,alignment: .leading)
-                .padding([.leading, .trailing],8)
-            
-            PlotView(dataSets: viewModel.dataSets).padding([.leading, .trailing,],8)
-            
-            Text(viewModel.xAxisTitleLabel)
-                .frame(maxWidth: .infinity,alignment: .trailing)
-                .padding([.leading, .trailing],8)
-            
-            Text(viewModel.sampleDescription)
-                .font(.caption)
-                .lineLimit(1)
-                .multilineTextAlignment(.center)
-                .padding([.leading, .trailing, .bottom],8)
+            VStack {
+                Text(viewModel.yAxisTitleLabel)
+                    .frame(maxWidth: .infinity,alignment: .leading)
+                //.padding([.leading, .trailing],8)
+                
+                PlotView(dataSets: viewModel.dataSets)
+                //.padding([.leading, .trailing,],8)
+                
+                Text(viewModel.xAxisTitleLabel)
+                    .frame(maxWidth: .infinity,alignment: .trailing)
+                //.padding([.leading, .trailing],8)
+                
+                Text(viewModel.sampleDescription)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .multilineTextAlignment(.center)
+                //.padding([.leading, .trailing, .bottom],8)
+            }
+            .padding(8)
+            .background(Color.white)
+            .cornerRadius(8)
+            .padding(8)
+            .shadow(color: .gray.opacity(0.3), radius: 4, x: 0, y: 2)
             
         }.onAppear() {
             delegateHandler = PlotNodeBlueDelegateHandler(viewModel: self.viewModel)

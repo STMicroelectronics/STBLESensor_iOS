@@ -22,6 +22,8 @@ internal class DebugConsole {
 
     private let internalQueue = DispatchQueue(label: "[DebugConsoleQueue: \(UUID().uuidString)]")
 
+    private let queueKey = DispatchSpecificKey<Bool>()
+
     let bleService: BleService
     let termCharacteristic: CBCharacteristic
     let errorCharacteristic: CBCharacteristic?
@@ -38,6 +40,7 @@ internal class DebugConsole {
         self.termCharacteristic = termCharacteristic
         self.errorCharacteristic = errorCharacteristic
 
+        internalQueue.setSpecific(key: queueKey, value: true)
         self.bleService.addDelegate(self, weak: true)
     }
 }
@@ -60,27 +63,41 @@ internal extension DebugConsole {
     }
 
     func removeDelegate(_ delegate: DebugConsoleDelegate) {
-        if let index = delegates.firstIndex(where: { $0 === delegate }) {
-            delegates.remove(at: index)
-        }
-
-        if delegates.count == 0 {
-            bleService.disableNotifications(for: termCharacteristic)
-            if let errorCharacteristic {
-                bleService.disableNotifications(for: errorCharacteristic)
+        withDelegateQueue {
+            if let index = delegates.firstIndex(where: { $0 === delegate }) {
+                delegates.remove(at: index)
             }
+
+            if delegates.count == 0 {
+                bleService.disableNotifications(for: termCharacteristic)
+                if let errorCharacteristic {
+                    bleService.disableNotifications(for: errorCharacteristic)
+                }
+            }
+
         }
     }
 
     func addDelegate(_ delegate: DebugConsoleDelegate) {
-        guard delegates.firstIndex(where: { $0 === delegate }) == nil else { return }
-        delegates.append(delegate)
+        withDelegateQueue {
+            guard delegates.firstIndex(where: { $0 === delegate }) == nil else { return }
+            delegates.append(delegate)
 
-        if delegates.count == 1 {
-            bleService.enableNotifications(for: termCharacteristic)
-            if let errorCharacteristic {
-                bleService.enableNotifications(for: errorCharacteristic)
+            if delegates.count == 1 {
+                bleService.enableNotifications(for: termCharacteristic)
+                if let errorCharacteristic {
+                    bleService.enableNotifications(for: errorCharacteristic)
+                }
             }
+
+        }
+    }
+
+    private func withDelegateQueue(_ action: () -> Void) {
+        if DispatchQueue.getSpecific(key: queueKey) == true {
+            action()
+        } else {
+            internalQueue.sync(execute: action)
         }
     }
 

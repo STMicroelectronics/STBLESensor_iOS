@@ -32,129 +32,43 @@ struct NodeRowView: View {
         )
     }
 
+    private var messages: [String] {
+        guard let firmware else { return [] }
+        return [node.firstExtraMessage(with: firmware), node.secondExtraMessage(with: firmware)]
+            .compactMap { $0 }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-
-            HStack(alignment: .center) {
-                if let uiImage = node.image {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 64, height: 64)
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    // MARK: - BOARD NAME - PIN
-                    HStack {
-                        Text(node.name ?? "Unknown")
-                            .applyTextLayout(.title2)
-
-                        Spacer()
-
-                        Button {
-                            viewModel.toggleFavorite(node)
-                        } label: {
-                            Image(systemName:
-                                    viewModel.isFavorite(node)
-                                  ? "pin.fill"
-                                  : "pin")
-                            .foregroundColor(
-                                viewModel.isFavorite(node) ? SUIColorLayout.yellow.color : SUIColorLayout.stGray3.color
-                                )
-                        }
-                    }
-
-                    // MARK: - FIRMWARE MATURITY
-                    if let firmware,
-                       firmware.maturity != .release {
-                        Text(firmware.maturity?.description ?? "")
-                        .applyTextLayout(.infoBold.color(SUIColorLayout.red.color))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(SUIColorLayout.redDark.color.opacity(0.2))
-                            .cornerRadius(4)
-                    }
-
-                    // MARK: - CUSTOM FIRMWARE - BOARD NAME - RUNNING FIRMWARE - FIRMWARE VERSION
-                    if let firmware {
-                        if firmware.bleVersionId == 0xff {
-                            Text("CUSTOM FIRMWARE")
-                                .applyTextLayout(.infoBold.color(SUIColorLayout.redDark.color))
-                        }
-
-                        Text("\(firmware.fullName)")
-                            .applyTextLayout(.text.color(SUIColorLayout.primary.color))
-                    }
-                }
-            }
-
-            // MARK: - STRING OPTION BYTES
+        NodeDiscoveryRow(
+            node: node,
+            image: node.image.map { Image(uiImage: $0) },
+            messages: messages,
+            isFavorite: viewModel.isFavorite(node),
+            theme: NodeDiscoveryTheme(
+                accent: SUIColorLayout.primary.color,
+                text: SUIColorLayout.stGray1.color,
+                muted: SUIColorLayout.stGray2.color,
+                favorite: SUIColorLayout.yellow.color
+            ),
+            onSelect: { viewModel.connect(to: node) },
+            onToggleFavorite: { viewModel.toggleFavorite(node) }
+        ) {
+            SwiftUI.EmptyView()
+        } details: {
+            NodeDiscoveryFirmwareView(firmware: firmware)
+        } statusIcons: {
             if let firmware {
-                if let first = node.firstExtraMessage(with: firmware) {
-                    Text(first)
-                        .applyTextLayout(.info)
-                }
-                if let second = node.secondExtraMessage(with: firmware) {
-                    Text(second)
-                        .applyTextLayout(.info)
-                }
-            }
-
-            Divider()
-
-            // MARK: - RSSI - SLEEPING ICON - [IMAGES] OPTION BYTES - MAC ADDRESS
-            HStack {
-                HStack(spacing: 4) {
-                    Image(systemName: "cellularbars")
-                        .foregroundColor(SUIColorLayout.stGray2.color)
-                    Text("\(node.rssi ?? 0)dBm")
-                        .applyTextLayout(.text.color(SUIColorLayout.stGray1.color))
-                }
-
-                Spacer()
-
-                if node.isSleeping {
-                    Image("sleepIcon", bundle: STUI.bundle)
-                        .renderingMode(.template)
-                        .foregroundColor(SUIColorLayout.stGray2.color)
-                }
-
-                Spacer()
-
-                if let firmware {
-                    let indexes = node.imageIndexes(with: firmware)
-
-                    HStack(spacing: 8) {
-                        ForEach(indexes, id: \.self) { index in
-                            if index < 255 {
-                                if let image = UIImage(
-                                    named: ImageLayout.SDKV2.images[index],
-                                    in: STUI.bundle,
-                                    with: nil
-                                ) {
-                                    Image(uiImage: image)
-                                        .resizable()
-                                        .renderingMode(.template)
-                                        .aspectRatio(contentMode: .fit)
-                                        .frame(width: 20, height: 20)
-                                        .foregroundColor(SUIColorLayout.stGray2.color)
-                                }
-                            }
-                        }
+                ForEach(Array(node.imageIndexes(with: firmware).enumerated()), id: \.offset) { _, index in
+                    if index >= 0, index < 255, index < ImageLayout.SDKV2.images.count {
+                        Image(ImageLayout.SDKV2.images[index], bundle: STUI.bundle)
+                            .resizable()
+                            .renderingMode(.template)
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
+                            .accessibilityHidden(true)
                     }
                 }
-
-                Spacer()
-
-                Text(node.compoundAddress ?? "")
-                    .font(.caption2)
-                    .foregroundColor(SUIColorLayout.stGray2.color)
             }
         }
-        .padding()
-        .background(Color.white)
-        .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
-        .padding(.horizontal)
     }
 }

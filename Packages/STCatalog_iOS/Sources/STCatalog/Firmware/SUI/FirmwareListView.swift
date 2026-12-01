@@ -30,6 +30,8 @@ struct FirmwareListView: View {
         }
         .listStyle(.plain)
         .navigationTitle(Localizer.CatalogFirmware.Text.title.localized)
+        .navigationBarTitleDisplayMode(.inline)
+        .stNavigationBarStyle()
         .onAppear {
             viewModel.load()
         }

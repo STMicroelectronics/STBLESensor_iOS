@@ -29,6 +29,24 @@ extension FotaDetails: Codable {
         case url = "fw_url"
         case bootLoaderType = "bootloader_type"
     }
+
+    private enum CatalogKeys: String, CodingKey {
+        case maxChunkLength = "max_chunk_length"
+        case maxDivisorConstraint = "max_divisor_constraint"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let catalog = try decoder.container(keyedBy: CatalogKeys.self)
+        partialFota = try values.decodeIfPresent(Int.self, forKey: .partialFota)
+        type = try values.decodeIfPresent(FotaType.self, forKey: .type)
+        fotaMaxChunkLength = try catalog.decodeIfPresent(Int.self, forKey: .maxChunkLength)
+            ?? values.decodeIfPresent(Int.self, forKey: .fotaMaxChunkLength)
+        fotaChunkDivisorConstraint = try catalog.decodeIfPresent(Int.self, forKey: .maxDivisorConstraint)
+            ?? values.decodeIfPresent(Int.self, forKey: .fotaChunkDivisorConstraint)
+        url = try values.decodeIfPresent(String.self, forKey: .url)
+        bootLoaderType = try values.decodeIfPresent(BootLoaderType.self, forKey: .bootLoaderType)
+    }
 }
 
 public enum FotaType: String, Codable {

@@ -73,11 +73,14 @@ open class PnpLPresenter: DemoBasePresenter<PnpLViewController, [PnpLContent]> {
 
                     self.view.pnplCommandQueue.removeAll()
 
-                    guard let navigator: Navigator = Resolver.shared.resolve() else { return }
-                    navigator.dismiss()
-
-                    self.view.makePnPLSpontaneousMessaggeAlertView(view, PnPLSpontaneousMessageType.error, errorMessage)
-                    self.view.pnplCommandQueue.removeAll()
+                    if let presented = self.view.presentedViewController {
+                        presented.dismiss(animated: true) { [weak self] in
+                            guard let self else { return }
+                            self.view.makePnPLSpontaneousMessaggeAlertView(self.view, .error, errorMessage)
+                        }
+                    } else {
+                        self.view.makePnPLSpontaneousMessaggeAlertView(view, .error, errorMessage)
+                    }
                 case .warning(let warningMessage):
                     self.view.makePnPLSpontaneousMessaggeAlertView(view, PnPLSpontaneousMessageType.warning, warningMessage)
                     self.view.pnplCommandQueue.removeAll()

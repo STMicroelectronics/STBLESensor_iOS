@@ -11,32 +11,22 @@
 
 import SwiftUI
 import STUI
+import STBlueSDK
 
 struct SUINoResultView: View {
     var action: () -> Void
 
     var body: some View {
-        VStack(spacing: 10.0) {
-            Image("img_discover_no_result", bundle: STUI.bundle)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(maxWidth: 220)
-
-            Text(Localizer.Home.NoResultView.Text.title.localized)
-                .applyTextLayout(.title)
-                .multilineTextAlignment(.center)
-
-            Text(Localizer.Home.NoResultView.Text.description.localized)
-                .applyTextLayout(.info)
-                .multilineTextAlignment(.center)
-                .padding(.bottom, 10)
-
+        NodeDiscoveryEmptyView(
+            image: Image("img_discover_no_result", bundle: STUI.bundle),
+            title: Localizer.Home.NoResultView.Text.title.localized,
+            message: Localizer.Home.NoResultView.Text.description.localized,
+            theme: NodeDiscoveryTheme(text: SUIColorLayout.stGray1.color)
+        ) {
             Button(action: action) {
                 Text("DISCOVER OUR PRODUCTS")
             }
             .applyButtonLayout(.standard.with(fullWidth: true))
         }
-        .padding(.horizontal, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

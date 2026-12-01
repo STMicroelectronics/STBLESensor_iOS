@@ -119,7 +119,7 @@ public struct CompassDemoView: View {
         .sheet(isPresented: $viewModel.isPresentingCalibrationView) {
             CompassCalibrationView()
                 .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
+                //.presentationDragIndicator(.visible)
         }
     }
 }
@@ -127,7 +127,6 @@ public struct CompassDemoView: View {
 class CompassNodeBlueDelegateHandler: NSObject, BlueDelegate {
     var viewModel: CompassDemoViewModel
     var node: Node
-    
     
     
     init(viewModel: CompassDemoViewModel,node: Node) {

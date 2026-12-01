@@ -94,6 +94,10 @@ public struct FirmwareServiceFactory {
             }
         }
 
+        let catalogDivisor = fotaDetails?.fotaChunkDivisorConstraint ?? 0
+        // The STWINKT1B's STM32L4 flash is programmed in 8-byte units.
+        let chunkDivisor = nodeService.node.type == .stEvalSTWINKT1B && catalogDivisor <= 0 ? 8 : catalogDivisor
+
         switch nodeService.node.type {
         case .sensorTileBox:
             if FirmwareServiceFactory.stBoxHasNewFwUpgrade(version: currentVersion) {
@@ -130,7 +134,7 @@ public struct FirmwareServiceFactory {
             return DebugConsoleFirmwareService(nodeService: nodeService,
                                                fastFota: (fotaDetails?.type == .fast),
                                                fotaMaxChunkLength: fotaDetails?.fotaMaxChunkLength ?? 0,
-                                               otaChunkDivisorConstraint: fotaDetails?.fotaChunkDivisorConstraint ?? 0,
+                                               otaChunkDivisorConstraint: chunkDivisor,
                                                resume: false)
         default:
             return nil;

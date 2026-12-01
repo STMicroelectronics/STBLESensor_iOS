@@ -98,6 +98,7 @@ public struct SUIFirmwareCheckerView: View {
         }
         .navigationTitle(Localizer.Firmware.Text.title.localized)
         .navigationBarTitleDisplayMode(.inline)
+        .stNavigationBarStyle()
     }
 
     @ViewBuilder

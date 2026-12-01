@@ -60,6 +60,7 @@ public final class SUIFirmwareSelectViewModel: ObservableObject {
     let firmware: Firmware?
     let isMandatory: Bool
     let completion: ((Bool) -> Void)?
+    private var didFinish = false
 
     @Published private(set) var boardName = "-"
     @Published private(set) var boardVersion = "-"
@@ -125,7 +126,7 @@ public final class SUIFirmwareSelectViewModel: ObservableObject {
     }
 
     func upgrade() {
-        guard !isUpgrading else { return }
+        guard upgradeState == .idle else { return }
 
         if let selectedFileURL {
             installFirmware(at: selectedFileURL)
@@ -177,14 +178,13 @@ public final class SUIFirmwareSelectViewModel: ObservableObject {
                         url.stopAccessingSecurityScopedResource()
                     }
                     Task { @MainActor in
-                        guard let self else { return }
+                        guard let self, self.isUpgrading else { return }
                         if let error {
                             self.upgradeState = .idle
                             self.alertInfo = AlertInfo(title: Localizer.Common.warning.localized, message: error.localizedDescription)
                             Logger.debug(text: "[Firmware upgrade] Fail with error: \(error.localizedDescription)")
                         } else {
                             self.upgradeState = .succeeded
-                            self.completion?(true)
                             Logger.debug(text: "[Firmware upgrade] Complete with success")
                         }
                     }
@@ -192,11 +192,18 @@ public final class SUIFirmwareSelectViewModel: ObservableObject {
                 progress: { [weak self] _, bytes, totalBytes in
                     let progress = totalBytes > 0 ? Double(bytes) / Double(totalBytes) : 0
                     Task { @MainActor in
-                        self?.upgradeState = .upgrading(progress: progress)
+                        guard let self, self.isUpgrading else { return }
+                        self.upgradeState = .upgrading(progress: min(1, max(0, progress)))
                     }
                 }
             )
         )
+    }
+
+    func finish() {
+        guard upgradeState == .succeeded, !didFinish else { return }
+        didFinish = true
+        completion?(true)
     }
 
     private static func defaultBoard(for node: Node) -> Board {

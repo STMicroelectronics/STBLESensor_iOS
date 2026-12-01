@@ -55,6 +55,7 @@ public struct SUIDebugConsoleView: View {
         .padding(16)
         .navigationTitle("Debug Console")
         .navigationBarTitleDisplayMode(.inline)
+        .stNavigationBarStyle()
     }
 
     private func sendCommand() {

@@ -10,6 +10,7 @@
 //
 
 import UIKit
+import SafariServices
 import STUI
 import STCore
 
@@ -85,12 +86,15 @@ extension PnPLSpontaneousMessageViewController {
             self.dismiss(animated: true)
         }
 
-        pnplSpontaneousMessageAlertView.actionButton.addAction(for: .touchUpInside) { _ in
-            guard let navigator: Navigator = Resolver.shared.resolve(),
-            let url = pnplSpontaneousMessageTypeAndDescription.url else { return }
-
-            navigator.dismiss(animated: true) {
-                navigator.open(url: url, presentationStyle: .fullScreen)
+        pnplSpontaneousMessageAlertView.actionButton.addAction(for: .touchUpInside) { [weak self] _ in
+            guard let self, let presenter = self.presentingViewController,
+                  let value = pnplSpontaneousMessageTypeAndDescription.url,
+                  let url = URL(string: value),
+                  ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return }
+            self.dismiss(animated: true) {
+                let browser = SFSafariViewController(url: url)
+                browser.modalPresentationStyle = .fullScreen
+                presenter.present(browser, animated: true)
             }
         }
     }

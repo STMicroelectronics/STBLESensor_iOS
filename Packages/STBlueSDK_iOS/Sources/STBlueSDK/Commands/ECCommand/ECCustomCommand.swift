@@ -29,6 +29,7 @@ public struct ECCustomCommand: Codable {
         case max = "Max"
         case stringValues = "StringValues"
         case integerValues = "IntegerValues"
+        case defaultValue = "DefaultValue"
     }
     
     public let name: String
@@ -38,6 +39,7 @@ public struct ECCustomCommand: Codable {
     public var max: Int?
     public var stringValues: [String]?
     public var integerValues: [Int]?
+    public var defaultValue: Int?
     
     public var minValue: Int {
         min ?? 0

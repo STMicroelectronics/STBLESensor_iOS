@@ -14,7 +14,7 @@ import SwiftUI
 // MARK: - Internal styling
 struct AdaptiveToolbarButtonStyle: ViewModifier {
     
-    var iOS26Tint: Color = SUIColorLayout.primary.color
+    var iOS26Tint: Color = .white
     var legacyTint: Color = SUIColorLayout.toolbarLegacyWhiteColor.color
 
     func body(content: Content) -> some View {

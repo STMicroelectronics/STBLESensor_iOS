@@ -32,6 +32,12 @@ extension CBCharacteristic {
             return FeatureType.extentedTypes.map { $0.uuid }.contains(uuid)
         }
     }
+    
+    var isExternalType: Bool {
+        get {
+            return FeatureType.externalTypes.map { $0.uuid }.contains(uuid)
+        }
+    }
 
     /**
      *  tell if a characteristics has a valid uudi for be manage by this sdk as a
